@@ -38,16 +38,9 @@ public:
   }
 
   int find(int x) {
-
-    // regular way
-    // while (parents[x] != x)
-    //   x = parents[x];
-    // return x;
-
-    // path compression
-    if (parents[x] != x)
-      parents[x] = find(parents[x]);
-    return parents[x];
+    while (parents[x] != x)
+      x = parents[x];
+    return x;
   }
 
   void unify(int x, int y) {
@@ -75,9 +68,14 @@ public:
   }
 
   int find(int x) {
-    while (parents[x] != x)
-      x = parents[x];
-    return x;
+    // while (parents[x] != x)
+    //   x = parents[x];
+    // return x;
+
+    // path compression
+    if (parents[x] != x)
+      parents[x] = find(parents[x]);
+    return parents[x];
   }
 
   void unify(int x, int y) {

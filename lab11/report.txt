@@ -1,0 +1,96 @@
+#########################################################################################
+1) 
+
+8 vertices and boruvka would need 3 phases: 
+-------------------------------------------
+8
+7
+0 1 1
+1 2 5
+2 3 2
+3 4 7
+4 5 3
+5 6 6
+6 7 4
+-------------------------------------------
+8 vertices, 7 edges
+phase 1: 0-1 2-3 4-5 6-7 (4 edges, 4 components left)
+phase 2: 1-2 5-6 (2 edges, 2 components left)
+phase 3: 3-4 (1 edge, 1 component left)
+Boruvka: 7 edges, weight 28.00000, 3 phases, 17 edges examined
+Kruskal: 7 edges, weight 28.00000
+time: Boruvka 0.000 s, Kruskal 0.000 s, lazy Prim 0.000 s
+
+8 vertices and boruvka would only need 1 phase:
+8
+7
+0 1 1
+0 2 2
+0 3 3
+0 4 4
+0 5 5
+0 6 6
+0 7 7
+----------------------------------------------
+8 vertices, 7 edges
+phase 1: 0-1 0-2 0-3 0-4 0-5 0-6 0-7 (7 edges, 1 component left)
+Boruvka: 7 edges, weight 28.00000, 1 phase, 7 edges examined
+Kruskal: 7 edges, weight 28.00000
+time: Boruvka 0.000 s, Kruskal 0.000 s, lazy Prim 0.000 s
+
+why can no graph have 4 phases?
+because the number of components halves each phase. Each component picks an edge and merges with at least one other, so the count at least halves. 8 → at most 4 → 2 → 1, so 3 phases is the max.
+
+###################################################################################
+2)
+
+Why the check is needed? 
+Because two components can pick the same edge, and with ties they could pick edges that close a cycle.
+
+Why no cycles with distinct weights? 
+Suppose C₁,…,C_k (k ≥ 3) form a cycle, where eᵢ is the cheapest edge out of Cᵢ and goes to Cᵢ₊₁ (and e_k goes to C₁). Since eᵢ is also an edge out of Cᵢ₊₁, and eᵢ₊₁ is the cheapest one out of Cᵢ₊₁, we get w(eᵢ₊₁) < w(eᵢ) (strict, because weights are distinct). Going around the cycle gives w(e₁) > w(e₂) > … > w(e_k) > w(e₁), a contradiction. So no cycle can form.
+
+#####################################################################################
+3) 
+
+Cycle: 
+Vertices a, b, c, d with edges a-b, b-c, c-d, d-a, all of equal weight. Each could pick the next one.
+
+Why my code avoids it:
+It keeps the first cheapest edge in edges, so ties are broken by position. hence all edges are distinct, hence cant form a cycle 
+
+Why it matters for parallel:
+All chosen edges are added at once with no union-find check, so a tie-induced cycle would break the tree.
+
+######################################################################################
+4)
+
+One phase: 
+about 4E find() calls (2 per edge in each of the two loops) plus at most V−1 unify() calls, so O(E) with uf.
+Phases: 
+it will need 10 phases
+Shrink factor: 
+4 times per phase
+
+########################################################################################
+5)
+
+Boruvka 0.415sec, Kruskal 0.618sec, lazy Prim 1.085sec.
+Edges examined: 
+Part B examined 6,876,176 edges. Part A would examine every edge in every phase, about 10 × 1,998,000 ≈ 20 million. 6.88 / 19.98 ≈ 0.34, which is the "about a third" the question mentions. 
+-------------------------------------------------------------------------------
+Bottlenecks:
+Kruskal: sorting the edges.
+Prim: priority-queue operations.
+Borůvka: scanning all edges (with find() calls) in every phase.
+
+###########################################################################################
+6)
+
+Many processors could do the following at the same time in Boruvka:
+
+Scan the edges and find the cheapest edge out of each component. 
+Add all the chosen edges.
+Relabel or merge the components.
+
+Kruskal and Prim are much harder to parallelize because they are sequential. as each step depends on the previous one.
