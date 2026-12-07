@@ -2,76 +2,90 @@
 
 #include <cmath>
 #include <iostream>
+#include <iterator>
 #include <map>
 
 // Sparse vector of doubles: only the nonzero entries are stored.
 class Svector {
 private:
-  std::map<int, double> entries_; // index -> nonzero value
+  std::map<int, double> entries; // index -> nonzero value
 
 public:
   // Set the i-th entry to x (if x == 0, remove the entry if it exists).
   void set(int i, double x) {
-    // TODO
-
     if (x == 0)
-      entries_.erase(x);
+      entries.erase(i); // erase by key is safe even if missing
     else
-      entries_.insert({i, x});
+      entries[i] = x;
   }
 
   // Return the i-th entry (0 if not present).
   double get(int i) const {
-    // TODO
-    auto it = entries_.find(i);
-    return (it == entries_.end()) ? 0 : it->second;
+    auto it = entries.find(i);
+
+    if (it != entries.end())
+      return it->second;
+
+    return 0.0;
   }
 
   // Dot product of this vector with that, in time proportional to the
   // total number of nonzero entries in both vectors.
   double dot(const Svector &that) const {
-    // TODO
     double total{0};
-    auto it = entries_.begin();
-    while (it != entries_.end()) {
-      auto match = entries_.find(it->first);
-
-      if (match != that.entries_.end()) {
-        double product = match->second * it->second;
-        total += product;
-      }
-
-      ++it;
+    for (const auto &[i, v] : entries) {
+      auto it = that.entries.find(i);
+      if (it != that.entries.end())
+        total += v * it->second;
     }
-
     return total;
   }
 
   // Euclidean norm.
   double norm() const {
-    // TODO
-    auto it = entries_.begin();
+    auto it = entries.begin();
     double total{0};
-
-    while (it != entries_.end()) {
-      total += it->second * it->second;
+    while (it != entries.end()) {
+      total += std::pow(it->second, 2);
+      ++it;
     }
     return std::sqrt(total);
   }
 
   // Sum of this vector and that.
   Svector add(const Svector &that) const {
-    // TODO
-    return Svector(); // placeholder return value
+    Svector temp = *this;
+    for (const auto &[i, v] : that.entries) {
+      temp.set(i, v + temp.get(i));
+    }
+    return temp;
   }
 
   // Multiply this vector by alpha (scaling by 0 removes every entry).
   void scale(double alpha) {
-    // TODO
+    if (alpha == 0) {
+      entries.clear();
+      return;
+    }
+    auto it = entries.begin();
+    while (it != entries.end()) {
+      it->second *= alpha;
+      ++it;
+    }
   }
 
   // Print the nonzero entries as {(i1,x1), (i2,x2), ...}
   void print() const {
-    // TODO
+    std::cout << "{ ";
+    bool first = true;
+    auto it = entries.begin();
+    while (it != entries.end()) {
+      if (!first)
+        std::cout << ", ";
+      std::cout << "(" << it->first << "," << it->second << ")";
+      first = false;
+      ++it;
+    }
+    std::cout << " } \n";
   }
 };
