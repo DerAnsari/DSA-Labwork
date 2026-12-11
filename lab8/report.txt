@@ -1,0 +1,32 @@
+1. (Part A) generate() knocks down n^2 - 1 walls. Each knocked-down wall goes with
+one recursive call into a cell that was unvisited, and every cell except (1,1) is
+entered exactly once this way. The DFS reaches all n^2 cells, so the maze is
+connected, and it has n^2 - 1 passages = V - 1 edges. A connected graph with
+V - 1 edges is a tree, so there is exactly one path between any two cells:
+the maze is perfect.
+
+2. (Part B) In a perfect maze there is exactly one simple path from (1,1) to
+(n,n). explore() never revisits a cell, so the path it marks is simple, and
+DepthFirstSearch.pathTo() also returns a simple path (a path in its DFS tree).
+Both must be that one path, even if they explore dead ends in a different order.
+With extra walls knocked down there would be cycles and several simple paths, so
+the two searches could return different ones (explore() tries N, E, S, W, while
+the adjacency lists are in a different order). The guarantee would no longer hold.
+
+3. (Part C) onStack[w] says that dfs(G, w) is still running, i.e. w is an
+ancestor of v on the current path. Only an edge back to such a w closes a cycle.
+An edge to a marked vertex that has already finished is just another way to reach
+it. Example: 3 vertices, edges 0->1, 0->2, 1->2. DFS from 0 visits 1, then 2, then
+2 finishes; later the edge 0->2 (or 1->2) points to a marked vertex, but there is
+no cycle. The three DAG files, tinyDAG.txt, prereqs.txt and mediumDAG.txt, would
+be wrong (a cycle reported where there is none).
+
+4. (Part C) DFS from 0 only visits vertices reachable from 0, so a cycle elsewhere
+would be missed. Example: 3 vertices, edges 1->2 and 2->1. DFS from 0 finds
+nothing; the cycle 1 2 1 is only found because the constructor then starts a DFS
+at the unmarked vertex 1.
+
+5. (Part C) O(V + E): every vertex is visited once and every adjacency list is
+scanned once, plus O(V) for the loop over start vertices. For one vertex with a
+self-loop 0->0, dfs(0) sees w = 0, which is marked and on the stack, so it stores
+the cycle and ./cycle prints "directed cycle: 0 0".

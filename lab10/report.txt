@@ -1,0 +1,30 @@
+1. Satisfies (i) but has no Euler cycle: vertices {0, 1, 2, 3} with edges 0->1, 1->0, 2->3, 3->2. Every vertex has indegree 1 and outdegree 1, so (i) holds, but {0, 1} and {2, 3} are disconnected, so no single directed cycle can visit all edges.
+
+Satisfies (ii) but has no Euler cycle: vertices {0, 1, 2, 3} with edges 0->1, 1->2, 2->3, 3->0, 0->2. Every vertex can reach every other vertex via the cycle 0->1->2->3->0, so (ii) holds, but vertex 0 has indegree 1 and outdegree 2 while vertex 2 has indegree 2 and outdegree 1, violating (i).
+
+2. Assume condition (i) holds (indegree(v) = outdegree(v) for all v) and every vertex with an edge is reachable from s. Let R be the set of all vertices that can reach s (note s is in R), and let R' be the remaining vertices. By definition of R, no edge can go from R' into R (otherwise its start vertex in R' could reach s through that edge), so the number of edges entering R is 0. Summing outdegree(v) - indegree(v) over all v in R gives 0 by condition (i). Edges with both endpoints in R cancel out (+1 outdegree, -1 indegree), leaving (edges leaving R) - (edges entering R) = 0. Therefore, 0 edges leave R as well. Since s is in R and no edges leave R, no vertex in R' is reachable from s. Because check() confirmed that every vertex with an edge is reachable from s, R' contains no vertices with edges. Thus every vertex with an edge is in R (can reach s), so all vertices with edges are strongly connected.
+
+3. findCycle() pushes s once at the start and pushes w once for each edge v->w traversed, giving E + 1 pushes in total. Every pushed vertex is popped once before the stack becomes empty, giving E + 1 pops in total (2E + 2 stack operations combined).
+
+Running time of EulerCycle:
+- firstVertexWithEdge(G): O(V)
+- check(G, s): O(V) to check degrees + O(V + E) for the search from s + O(V) to check reachability = O(V + E)
+- findCycle(G, s): O(V) to initialize nextEdge + O(E) for the E + 1 pushes and E + 1 pops + O(E) to reverse _cycle = O(V + E)
+Total running time: O(V + E).
+
+4. For the de Bruijn digraph with K = 10 and N = 6 (100,000 vertices, 1,000,000 edges), the measured maximum size of path is 1,000,001 (E + 1). A recursive findCycle() would therefore recurse 1,000,001 calls deep. This is a problem because the OS call stack has a small fixed size limit (typically ~8 MB on Linux and ~1 MB on Windows); over a million nested stack frames requires tens of megabytes and overflows the call stack, crashing the program with a segmentation fault. Using an explicit std::stack avoids this by allocating on the heap.
+
+5. With K = 10 and N = 7 (1,000,000 vertices, 10,000,000 edges), debruijn.cpp crashes with a segmentation fault inside EulerCycle::check() during DirectedDFS(G, s). DirectedDFS::dfs() is recursive, and on a 1,000,000-vertex de Bruijn digraph the recursion depth overflows the call stack.
+
+Fix: in euler-cycle.hpp, change DirectedDFS (and #include "directed-dfs.hpp") to DirectedBFS (and #include "directed-bfs.hpp"), which traverses iteratively using a heap-allocated queue.
+
+Output after the fix:
+de Bruijn digraph: 1000000 vertices, 10000000 edges
+sequence: 000000999999989999997999999699999959999994999999399999929999... (10000006 digits)
+it contains each of the 10000000 codes exactly once: 10000006 key presses instead of 70000000
+
+6. Condition (i): Each vertex represents an (N - 1)-digit string a_1 a_2 ... a_{N-1}. It has exactly K outgoing edges (one for each digit d in 0..K-1 appended to form a_2 ... a_{N-1} d) and exactly K incoming edges (one from each vertex c a_1 ... a_{N-2} for c in 0..K-1, appending a_{N-1}). Thus indegree(v) = outdegree(v) = K for every vertex v.
+
+Condition (ii): From any vertex u, we can reach any vertex w = b_1 b_2 ... b_{N-1} in N - 1 steps by following the edges for digits b_1, b_2, ..., b_{N-1} in order, which shifts out u's digits and shifts in w's digits. Hence every vertex can reach every other vertex, so the digraph is strongly connected.
+
+Minimum length: A sequence of L digits contains L - N + 1 contiguous substrings of length N (starting at indices 0 through L - N). Since there are K^N distinct N-digit codes, containing all of them requires L - N + 1 >= K^N, so L >= K^N + N - 1.

@@ -10,7 +10,7 @@
 
 // AVL tree: a BST that keeps |height(left) - height(right)| <= 1 at every node,
 // so its height is Theta(log n) and every operation below takes O(log n) time.
-// Same interface as BST in bst.hpp, plus height().
+// Same interface as the BST from the lectures (bst.hpp), plus height().
 
 template<typename Key, typename Value>
 class AVL {

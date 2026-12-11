@@ -2,13 +2,13 @@
 
 #include <iostream>
 #include <stdexcept>
-#include "bst.hpp"
+#include "avl.hpp"
 
-// Mutable string: the characters are the values of a BST<double, char>
+// Mutable string: the characters are the values of an AVL<double, char>
 // in inorder (see the lab handout).
 class Mstring {
 private:
-    BST<double, char> st_;
+    AVL<double, char> st_;
 
 public:
     // Length of the string.

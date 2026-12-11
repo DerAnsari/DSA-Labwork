@@ -1,0 +1,17 @@
+1. DFS vs BFS. DFS goes as deep as it can along the first unmarked neighbor and only backtracks when stuck. The path it records is just whatever route it happened to take first, so it wanders through a huge part of the graph before reaching brown. In my run it passes through words like greed, freed, fried, tried, triad and tread. BFS visits vertices in nondecreasing order of distance, using a FIFO queue. So when brown is first marked, it was reached via a shortest path, and the edgeTo[] links form a shortest-paths tree. I confirmed that DFS gives 192 words.
+
+2. It compares every pair i<j, which is V(V−1)/2 = 2415·2414/2 = 2,914,905 pairs. The order of growth is Θ(V²), i.e. quadratic (times the cost of comparing two words, which is constant for fixed length).
+
+3. Every edge u→w goes from a word to a word that is exactly one letter longer. Along any directed path the length strictly increases, so you can never return to a vertex, which means there are no cycles. For a reachable word w, bfs.dist(w) = len(w). Each edge adds exactly one letter, and the empty word has length 0, so every path from vertex 0 to w has exactly len(w) edges. Therefore the shortest path is also len(w) edges long. The longest word that reduces to one letter is complecting (11 letters, the only one of that length).
+
+4. wordladder.cpp takes about X s to build the word graph of dictionary.txt
+(it compares V(V-1)/2 = 8,072,185,330 pairs of words), while fastladder.cpp
+takes about Y s. fastladder.cpp looks up 1,049,218 patterns (one per letter
+of every word, i.e. the total number of letters in the dictionary) and calls
+addEdge() 121,985 times, once per edge, the same number of edges as
+wordladder.cpp. The difference: wordladder.cpp compares every pair of words,
+Theta(V^2) comparisons, although only 121,985 of them are edges. fastladder.cpp
+only pairs words that share a pattern, so it does work proportional to the
+total number of letters (times the word length, to build and hash each
+pattern) plus E, which is roughly linear in the input size instead of
+quadratic in V.
